@@ -137,6 +137,15 @@ struct MeshRenderer {
 
 // Ambiente de la escena: cielo, luz ambiental, niebla, exposición y sombras.
 // Si una escena 3D no tiene ninguno, se usan estos valores por defecto.
+// Ciclo de día y noche (en la entidad del cielo o en cualquiera): mueve el sol y cambia cielo, niebla y luces.
+struct DayNight {
+    float hour = 10.0f;        // 0..24
+    float dayMinutes = 12.0f;  // minutos reales que dura un día completo
+    bool running = true;       // si avanza al jugar
+    float azimuth = 30.0f;     // orientación del recorrido del sol (grados)
+    float ambientScale = 1.0f;
+};
+
 struct Environment {
     bool sky = true;
     Color skyZenith = Color::hex(0x2F6DB5);

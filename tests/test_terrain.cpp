@@ -138,3 +138,28 @@ TEST("terreno: la hierba crece donde se pintó la capa 0 y no en pendientes fuer
         for (int i = 0; i < steep.resolution; ++i) steep.heights[size_t(j) * 17 + i] = uint16_t(i * 4000);
     CHECK(scatterGrass(steep).empty());
 }
+
+#include "titan/core/DayNight.h"
+
+TEST("día y noche: el sol sube a mediodía, de noche ilumina la luna y el atardecer es naranja") {
+    const DayNightState noon = evaluateDayNight(12, 0), night = evaluateDayNight(0, 0), dusk = evaluateDayNight(18, 0);
+    CHECK(!noon.moon && noon.elevation > 60);
+    CHECK(night.moon && night.sunIntensity < 0.3f);
+    CHECK(noon.sunIntensity > night.sunIntensity * 5);
+    CHECK(dusk.horizon.r > dusk.horizon.b * 2); // horizonte naranja
+    CHECK(noon.zenith.b > noon.zenith.r);       // cielo azul
+    // El sol recorre el cielo de este a oeste (15° por hora) y las horas fuera de 0..24 se repiten.
+    CHECK_NEAR(evaluateDayNight(15, 0).azimuth - evaluateDayNight(14, 0).azimuth, 15.0f, 1e-4f);
+    CHECK_NEAR(evaluateDayNight(26, 0).elevation, evaluateDayNight(2, 0).elevation, 1e-4f);
+    // Aplicar a una escena: mueve la luz direccional y cambia el cielo.
+    Scene s;
+    Entity sun = s.createEntity("Sol");
+    s.world().add<Light>(sun);
+    Entity sky = s.createEntity("Cielo");
+    s.world().add<Environment>(sky);
+    DayNight dn;
+    dn.hour = 18.5f;
+    applyDayNight(s, dn);
+    CHECK(s.world().get<Environment>(sky)->skyHorizon.r > 0.6f);
+    CHECK(s.computeWorldMatrix(sun).transformDirection({0, 0, -1}).y < -0.05f); // la luz apunta hacia abajo
+}

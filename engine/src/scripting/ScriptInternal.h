@@ -80,6 +80,8 @@ void registerWorldGlobals(lua_State* L);
 // Conversión Lua <-> JSON (la de Save.*), también para la red.
 Json luaToJson(lua_State* L, int idx);
 void jsonToLua(lua_State* L, const Json& j);
+// ScriptApiWorld.cpp: DayNight.* (ciclo de día y noche).
+void registerDayNightGlobals(lua_State* L);
 // ScriptApiNet.cpp: Net.* (multijugador).
 void registerNetGlobals(lua_State* L);
 // ScriptApiVoxel.cpp: Voxel.* (mundo de bloques).

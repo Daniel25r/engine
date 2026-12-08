@@ -1,6 +1,7 @@
 #include <cctype>
 #include <cmath>
 #include "titan/runtime/Runtime.h"
+#include "titan/core/DayNight.h"
 #include "titan/runtime/UIRenderer.h"
 #include "titan/core/AnimationGraph.h"
 #include "titan/core/Geometry.h"
@@ -333,6 +334,10 @@ void Runtime::frame(const Viewport& viewport) {
         TransformSystem::update(*scene_); // los emisores necesitan su posición actual
         const auto tp = Clock::now();
         updateParticles(*scene_, dt, parallel ? &jobs_ : nullptr);
+        scene_->world().each<DayNight>([&](Entity, DayNight& dn) { // ciclo de día y noche
+            if (dn.running && dn.dayMinutes > 0) dn.hour = std::fmod(dn.hour + dt * 24.0f / (dn.dayMinutes * 60.0f), 24.0f);
+            applyDayNight(*scene_, dn);
+        });
         profile_.particlesMs = msSince(tp);
         cameras_.update(*scene_, input_, &actions_, &physics_, dt); // cámaras que siguen al jugador
         if (voxel_.active()) {

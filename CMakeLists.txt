@@ -72,6 +72,7 @@ add_library(titan_core STATIC
     engine/src/core/Voxel.cpp
     engine/src/core/MaterialGraph.cpp
     engine/src/core/FbxImport.cpp
+    engine/src/core/DayNight.cpp
     third_party/ufbx/ufbx.c
     engine/src/core/Log.cpp
     engine/src/core/Uuid.cpp

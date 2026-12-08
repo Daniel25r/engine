@@ -372,6 +372,20 @@ ComponentRegistry ComponentRegistry::createDefault() {
             readMaterialFields(m, rd);
         });
 
+    r.addSimple<DayNight>(
+        "DayNight",
+        [](const DayNight& d) {
+            return Json{{"hour", toJson(d.hour)}, {"dayMinutes", toJson(d.dayMinutes)}, {"running", d.running},
+                        {"azimuth", toJson(d.azimuth)}, {"ambientScale", toJson(d.ambientScale)}};
+        },
+        [](DayNight& d, FieldReader& rd) {
+            rd.read("hour", d.hour);
+            rd.read("dayMinutes", d.dayMinutes);
+            rd.read("running", d.running);
+            rd.read("azimuth", d.azimuth);
+            rd.read("ambientScale", d.ambientScale);
+        });
+
     r.addSimple<NetSync>(
         "NetSync", [](const NetSync& n) { return Json{{"owner", n.owner}, {"rate", toJson(n.rate)}}; },
         [](NetSync& n, FieldReader& rd) {

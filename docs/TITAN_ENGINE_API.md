@@ -212,6 +212,16 @@ local izq, der = Audio.busLevel("Master") -- medidor en dB (-80 = silencio)
 Los errores son explícitos: un bus, tipo de efecto o parámetro que no existe detiene el script con un mensaje que
 dice cuál. Un sonido enviado a un bus inexistente suena en Master (con un aviso en el registro).
 
+### Día y noche (`DayNight`)
+
+Con un componente `DayNight` en la escena (Crear › Luces › Ciclo de día y noche):
+
+| Función | Hace |
+|---|---|
+| `DayNight.hour()` / `DayNight.setHour(h)` | hora actual (0..24) |
+| `DayNight.setRunning(b)` / `DayNight.setDayMinutes(m)` | pausar o reanudar; minutos reales que dura un día |
+| `DayNight.isNight()` | `true` cuando ilumina la luna |
+
 ### Vehículos
 
 En una entidad con `Vehicle`, `Rigidbody` dinámico y `Collider` de caja (Crear › Física › Coche lo monta todo):

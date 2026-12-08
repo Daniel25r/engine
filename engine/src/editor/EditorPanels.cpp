@@ -18,6 +18,7 @@
 #include "EditorImpl.h"
 #include "titan/core/Particles.h"
 #include "titan/core/Voxel.h"
+#include "titan/core/DayNight.h"
 #include "imgui_internal.h"
 #include "imgui_stdlib.h"
 #include "lauxlib.h"
@@ -305,7 +306,7 @@ void Editor::Impl::drawUI() {
 void Editor::Impl::drawCreateMenu() {
     static const char* basic[] = {"Vacío", "Cámara", "Cámara en tercera persona", "Sprite"};
     static const char* shapes[] = {"Cubo", "Esfera", "Plano", "Cilindro", "Cono", "Cápsula"};
-    static const char* lights[] = {"Luz direccional", "Luz puntual", "Foco", "Sonda de reflexión"};
+    static const char* lights[] = {"Luz direccional", "Luz puntual", "Foco", "Sonda de reflexión", "Ciclo de día y noche"};
     for (const char* k : basic)
         if (ImGui::MenuItem(k)) createEntityOfKind(k);
     if (ImGui::BeginMenu("Formas")) {
@@ -640,6 +641,7 @@ const char* Editor::Impl::typeLabel(Entity e) {
     if (w.has<VoxelTerrain>(e)) return "Mundo de bloques";
     if (w.has<ReflectionProbe>(e)) return "Sonda de reflexión";
     if (w.has<Vehicle>(e)) return "Vehículo";
+    if (w.has<DayNight>(e)) return "Día y noche";
     if (w.has<NavAgent>(e)) return "Agente IA";
     if (w.has<CharacterController>(e)) return "Personaje";
     if (w.has<UIJoystick>(e)) return "Joystick";
@@ -1440,6 +1442,20 @@ void Editor::Impl::drawComponentFields(const std::string& name, Entity e) {
         dragF("Recalcular cada", a.repathInterval, 0.01f, 0.05f, 10, "%.2f s");
         propLabel("");
         ImGui::TextDisabled("e:setDestination(x, y, z) o e:setDestination(jugador); AI.canSee(e, jugador)");
+    } else if (name == "DayNight") {
+        DayNight& d = *w.get<DayNight>(e);
+        propLabel("Hora");
+        char hhmm[16];
+        std::snprintf(hhmm, sizeof(hhmm), "%02d:%02d", int(d.hour) % 24, int((d.hour - std::floor(d.hour)) * 60));
+        ImGui::SliderFloat("##dnh", &d.hour, 0, 24, hhmm);
+        track();
+        check("Avanza al jugar", d.running);
+        dragF("Duración del día", d.dayMinutes, 0.1f, 0.1f, 240, "%.1f min");
+        dragF("Orientación del sol", d.azimuth, 0.5f, -180, 180, "%.0f°");
+        dragF("Luz ambiental", d.ambientScale, 0.01f, 0, 3, "%.2f");
+        propLabel("");
+        ImGui::TextDisabled("Mueve el primer sol de la escena y cambia cielo y niebla.\nLua: DayNight.setHour(h), DayNight.hour()");
+        applyDayNight(scene, d); // se ve en el visor mientras se edita
     } else if (name == "Vehicle") {
         Vehicle& v = *w.get<Vehicle>(e);
         dragF("Par motor", v.engineTorque, 5, 10, 5000, "%.0f N·m");

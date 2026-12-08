@@ -678,6 +678,8 @@ return Coche
             Script sc{sid, true};
             scene.world().add<Script>(e, sc);
         }
+    } else if (kind == "Ciclo de día y noche") {
+        scene.world().add<DayNight>(e);
     } else if (kind == "Sonda de reflexión") {
         scene.transform(e).setPosition(spawnPoint() + Vec3{0, 1.5f, 0});
         scene.world().add<ReflectionProbe>(e);

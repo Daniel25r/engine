@@ -1201,7 +1201,12 @@ void Renderer::onContextLost() {
     post_->onContextLost();
     instanceVbo_ = 0;
     for (uint32_t& v : instancedVao_) v = 0;
-    for (TerrainGpu& t : terrains_) t = {t.key, 0, {}, t.lastUsed}; // se vuelve a subir en el siguiente dibujo
+    for (TerrainGpu& t : terrains_) { // el contexto ya no existe: se vuelve a subir todo en el siguiente dibujo
+        const uint64_t key = t.key, lastUsed = t.lastUsed;
+        t = TerrainGpu{};
+        t.key = key;
+        t.lastUsed = lastUsed;
+    }
     spriteProgram_ = meshProgram_ = spriteVao_ = spriteVbo_ = spriteIbo_ = lineVao_ = lineVbo_ = 0;
     shadowProgram_ = shadowFbo_ = shadowTex_ = skyProgram_ = skyVao_ = jointTex_ = grassProgram_ = 0;
     for (auto& m : meshes_) m = {};

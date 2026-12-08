@@ -1,6 +1,9 @@
 // API de Lua de los sistemas añadidos en 0.13: calidad gráfica (y, en las secciones siguientes, más sistemas).
+#include <cmath>
+
 #include "ScriptInternal.h"
 #include "titan/core/AnimationGraph.h"
+#include "titan/core/DayNight.h"
 #include "titan/core/Particles.h"
 #include "titan/core/TerrainTools.h"
 
@@ -548,6 +551,28 @@ void registerWorldGlobals(lua_State* L) {
     luaL_setfuncs(L, kPhysicsExtra, 0);
     lua_pop(L, 1);
 }
+
+namespace {
+DayNight* dayNight(lua_State* L) {
+    DayNight* found = nullptr;
+    scene(L).world().each<DayNight>([&](Entity, DayNight& d) { if (!found) found = &d; });
+    if (!found) luaL_error(L, "DayNight: la escena no tiene ciclo de día y noche (añade el componente DayNight)");
+    return found;
+}
+int dn_hour(lua_State* L) { lua_pushnumber(L, dayNight(L)->hour); return 1; }
+int dn_setHour(lua_State* L) { dayNight(L)->hour = std::fmod(std::fmod(float(luaL_checknumber(L, 1)), 24.0f) + 24.0f, 24.0f); return 0; }
+int dn_setRunning(lua_State* L) { dayNight(L)->running = lua_toboolean(L, 1) != 0; return 0; }
+int dn_setDayMinutes(lua_State* L) { dayNight(L)->dayMinutes = std::max(0.01f, float(luaL_checknumber(L, 1))); return 0; }
+int dn_isNight(lua_State* L) {
+    const DayNight* d = dayNight(L);
+    lua_pushboolean(L, evaluateDayNight(d->hour, d->azimuth).moon);
+    return 1;
+}
+const luaL_Reg kDayNight[] = {{"hour", dn_hour}, {"setHour", dn_setHour}, {"setRunning", dn_setRunning},
+                              {"setDayMinutes", dn_setDayMinutes}, {"isNight", dn_isNight}, {nullptr, nullptr}};
+} // namespace
+
+void registerDayNightGlobals(lua_State* L) { setGlobalTable(L, "DayNight", kDayNight); }
 
 Json luaToJson(lua_State* L, int idx) { return toJsonValue(L, idx, 0); }
 void jsonToLua(lua_State* L, const Json& j) { pushJson(L, j); }

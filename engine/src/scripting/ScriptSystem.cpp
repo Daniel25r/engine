@@ -591,6 +591,7 @@ void ScriptSystem::registerApi() {
     registerWorldGlobals(L_);
     registerVoxelGlobals(L_);
     registerNetGlobals(L_);
+    registerDayNightGlobals(L_);
     lua_pushcfunction(L_, d_log);
     lua_setglobal(L_, "print");
 }
