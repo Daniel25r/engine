@@ -682,7 +682,7 @@ void PhysicsWorld::step(Scene& scene, float dt) {
             const Entity we = scene.findById(v->wheels[i]);
             if (!scene.isValid(we)) continue;
             // Las ruedas visibles son cilindros: su eje (Y) es el eje de la rueda.
-            const JPH::RMat44 m = c->GetWheelWorldTransform(uint(i), JPH::Vec3::sAxisY(), JPH::Vec3::sAxisX());
+            const JPH::RMat44 m = c->GetWheelWorldTransform(JPH::uint(i), JPH::Vec3::sAxisY(), JPH::Vec3::sAxisX());
             Mat4 world;
             for (int col = 0; col < 4; ++col) {
                 const JPH::Vec4 cv = m.GetColumn4(col);
